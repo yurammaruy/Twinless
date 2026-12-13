@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Testes do Core sem dependências externas (nada de NuGet): o Core é compilado aqui por inclusão
+    de arquivos, então roda em qualquer máquina com o SDK do .NET e não precisa do Dalamud.
+    Executar a partir da raiz do repositorio: dotnet run (com o parametro project apontando para Twinless.Tests).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Twinless.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Twinless\Core\*.cs" Link="Core\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <!-- Campos do manifesto: o DalamudPackager gera o JSON do plugin a partir daqui (padrao do SamplePlugin). -->
+    <Author>yurammaruy</Author>
+    <Name>Twinless</Name>
+    <Punchline>No twins in your party: hides Party Finder groups that repeat your job or their tanks and healers.</Punchline>
+    <Description>Twinless is made for Full Party (8) and Alliance (24) content.
+It reads your job and hides Party Finder listings that already have it when you are a tank or healer
+(DPS is optional), and also hides groups whose tanks or healers share the same job, even if you are a DPS.
+In an Alliance only the 8-player groups with room are considered. It also lists your party with name, job and role.
+Commands: /twinless, /twinless on, /twinless off, /twinless party, /twinless config.</Description>
+    <RepoUrl>https://github.com/yurammaruy/Twinless</RepoUrl>
+    <Tags>party;party finder;job;composition;alliance</Tags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Icone 512x512 sem perdas, mostrado no cabecalho da janela (mesmo padrao do SamplePlugin). -->
+    <Content Include="..\assets\icon.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>false</Visible>
+    </Content>
+  </ItemGroup>
+</Project>

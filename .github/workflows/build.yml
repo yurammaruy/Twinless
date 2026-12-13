@@ -1,0 +1,94 @@
+name: build
+
+# Em todo push e PR para main: roda os testes do Core e compila o plugin.
+# Ao publicar uma tag como v0.1.0 (pelo GitHub Desktop), tambem empacota, cria o Release e publica o repo.json.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write   # necessario so para criar o Release na tag
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      DALAMUD_HOME: ${{ github.workspace }}\dalamud
+    steps:
+      - uses: actions/checkout@v4
+
+      # Instala varias versoes porque o Dalamud.NET.Sdk escolhe o alvo (nao validado qual e hoje).
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+
+      - name: Test Core
+        run: dotnet run --project Twinless.Tests
+
+      # NAO VALIDADO: URL da distribuicao do Dalamud usada por CIs de plugins. Se mudar, ajuste aqui.
+      - name: Download Dalamud
+        shell: pwsh
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          Invoke-WebRequest -Uri https://goatcorp.github.io/dalamud-distrib/latest.zip -OutFile dalamud.zip
+          Expand-Archive -Force dalamud.zip $env:DALAMUD_HOME
+
+      - name: Resolve version
+        id: version
+        shell: pwsh
+        run: |
+          # Tag v1.2.3 vira versao 1.2.3.0; fora de tag, usa a do csproj.
+          if ($env:GITHUB_REF -like 'refs/tags/v*') {
+            $v = $env:GITHUB_REF_NAME.Substring(1)
+            if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "Tag must look like v1.2.3, got $env:GITHUB_REF_NAME" }
+            "value=$v.0" >> $env:GITHUB_OUTPUT
+          } else {
+            "value=" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Build plugin
+        shell: pwsh
+        run: |
+          $extra = @()
+          if ('${{ steps.version.outputs.value }}' -ne '') { $extra += "-p:Version=${{ steps.version.outputs.value }}" }
+          dotnet build Twinless/Twinless.csproj -c Release @extra
+
+      - name: Package and generate repo.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem -Recurse -Filter latest.zip -Path Twinless/bin | Select-Object -First 1
+          if (-not $zip) { throw 'latest.zip not found under Twinless/bin. Check that DalamudPackager creates the zip in Release.' }
+          Copy-Item $zip.FullName latest.zip
+          Expand-Archive -Force latest.zip _pkg
+          $manifest = Get-Content _pkg/Twinless.json -Raw | ConvertFrom-Json
+          $base = "https://github.com/${{ github.repository }}/releases/latest/download"
+          $extra = @{
+            IsHide = $false
+            IsTestingExclusive = $false
+            DownloadCount = 0
+            LastUpdate = [string][DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+            DownloadLinkInstall = "$base/latest.zip"
+            DownloadLinkUpdate = "$base/latest.zip"
+            DownloadLinkTesting = "$base/latest.zip"
+            IconUrl = "https://raw.githubusercontent.com/${{ github.repository }}/main/assets/icon.png"
+          }
+          foreach ($k in $extra.Keys) { $manifest | Add-Member -Force -NotePropertyName $k -NotePropertyValue $extra[$k] }
+          if (-not $manifest.ApplicableVersion) { $manifest | Add-Member -Force -NotePropertyName ApplicableVersion -NotePropertyValue 'any' }
+          ConvertTo-Json -InputObject @($manifest) -Depth 10 | Set-Content -Encoding utf8 repo.json
+          Get-Content repo.json
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            latest.zip
+            repo.json
+          generate_release_notes: true
