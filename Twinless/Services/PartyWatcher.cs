@@ -32,7 +32,7 @@ public sealed class PartyWatcher : IDisposable
 
     private long nextPollAt;
     private string lastTwinKey = string.Empty;
-    private ushort cachedTerritory = ushort.MaxValue;
+    private uint cachedTerritory = uint.MaxValue;
     private bool cachedApplies = true;
     private volatile PartyReport current = PartyReport.Empty;
 
@@ -115,7 +115,7 @@ public sealed class PartyWatcher : IDisposable
         return cachedApplies;
     }
 
-    private bool ResolveDutyApplies(ushort territoryId)
+    private bool ResolveDutyApplies(uint territoryId)
     {
         if (!dataManager.GetExcelSheet<TerritoryType>().TryGetRow(territoryId, out var territory)) return true;
         if (!territory.ContentFinderCondition.IsValid) return true;

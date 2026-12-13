@@ -100,14 +100,25 @@ dotnet run --project Twinless.Tests
 
 1. Atualize o `CHANGELOG.md` e, se quiser, o `<Version>` no `Twinless/Twinless.csproj`.
 2. Commit e **Push origin**.
-3. Aba **History** → clique com o botão direito no último commit → **Create Tag…** → `v0.1.0` → **Push origin** de novo (o GitHub Desktop envia a tag).
+3. Aba **History** → clique com o botão direito no último commit → **Create Tag…** → `v0.1.1` (uma tag nova a cada versão; não reutilize uma tag que já falhou) → **Push origin** de novo (o GitHub Desktop envia a tag).
 4. Na aba **Actions** do repositório, o fluxo `build` roda os testes, compila e cria o **Release** com `latest.zip` e `repo.json`.
 
 Commits seguem [Conventional Commits](https://www.conventionalcommits.org/pt-br/) (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`).
 
 ## Imagens
 
-`assets/icon-source.png` e `assets/banner.png` são os arquivos originais, sem nenhuma recompressão. `assets/icon.png` é o ícone de uso (512×512, PNG sem perdas, reamostragem Lanczos) e deve ser regenerado a partir do original se a arte mudar.
+| Arquivo | Uso |
+|---|---|
+| `assets/banner.png` | arte original, sem recompressão (banner do README) |
+| `assets/icon-source.png` | recorte quadrado 1024×1024 da arte, sem perdas |
+| `assets/icon.png` | ícone de uso, 512×512 (PNG sem perdas, reamostragem Lanczos), mostrado no plugin e no `repo.json` |
+| `assets/social-preview.jpg` | **cartão social** 1280×640 (436 KB, abaixo do limite de 1 MB do GitHub) |
+| `assets/social-preview-full.png` | mesmo cartão em PNG, só como referência (passa de 1 MB, o GitHub não aceita) |
+| `assets/alt/icon-pixel-source.png` | ícone anterior (arte pixelada), guardado caso queira voltar |
+
+**Para ativar o cartão social:** no GitHub, **Settings → General → Social preview → Edit → Upload an image** e escolha `assets/social-preview.jpg`. Essa configuração fica no site, não no repositório.
+
+Se trocar a arte, gere o `icon.png` de novo a partir do `icon-source.png`.
 
 ## English (short)
 

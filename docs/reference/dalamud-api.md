@@ -19,20 +19,23 @@ Cada item diz **como foi verificado**. Registro feito em 2026-12-12 contra a bra
 | Planilha `ClassJob` tem `Name`, `Abbreviation`, `Role`, `ClassJobParent` | `xivdev/EXDSchema` → `ClassJob.yml` |
 | Convenções atuais: `Dalamud.NET.Sdk/15.0.0`, manifesto vindo do `.csproj`, `Dalamud.Bindings.ImGui`, `GetExcelSheet<T>().TryGetRow`, `RowRef.IsValid`/`.Value`, `DALAMUD_HOME` | `goatcorp/SamplePlugin` (`SamplePlugin.csproj`, `Plugin.cs`, `MainWindow.cs`, `README.md`) |
 
+## Confirmado pelo CI do GitHub (primeira execução, 2026-12-12)
+
+- Os testes do Core passam no runner Windows.
+- A URL de download da distribuição do Dalamud usada no workflow funciona.
+- `Dalamud.NET.Sdk/15.0.0` restaura e compila com .NET 8, 9 e 10 instalados.
+- `IClientState.TerritoryType` é **`uint`** (eu havia assumido `ushort`; corrigido). Todo o resto do plugin compilou, inclusive `IPlayerState`, `IPartyList`, `IPartyFinderGui`, `ITextureProvider`, `IChatGui`, `IFramework`, `IPluginLog`, `Window.PreDraw/PostDraw` e as chamadas ImGui.
+
 ## Não verificado (conferir ao compilar e testar no jogo)
 
 - **Tamanho dos arrays de uma listagem de Alliance.** Não consegui ler a estrutura do pacote. O filtro só esconde se conseguir ver os 3 grupos de 8 (`JobsPresent` com 24 posições); com menos dados, a listagem fica visível.
 - Se `IPartyList` enumera só o grupo do próprio jogador numa Alliance (o código assume que sim, e que os outros dois grupos ficam em `AllianceListAddress`).
-- `IClientState.TerritoryType`, `Window.PreDraw/PostDraw`, `ImGui.PushStyleColor/PopStyleColor/BeginGroup/Image` e `ITextureProvider.GetFromFile(...).GetWrapOrDefault()` (este último, do SamplePlugin).
 - Se o Dalamud renderiza os glifos japoneses na fonte padrão do ImGui.
 - Se a listagem de Party Finder traz `0` para vaga livre em Alliance.
 - Significado numérico de `ClassJob.Role` (1 tanque, 2 corpo a corpo, 3 à distância, 4 curandeiro). É convenção da comunidade. Se estiver errado, só os rótulos de papel e o modo "só tanque/curandeiro" são afetados.
-- Assinaturas exatas usadas na camada Dalamud: `IChatGui.Print(string)`, `IFramework.Update`, `IPluginLog.Error(Exception, string)`, `IDalamudPluginInterface.UiBuilder.{Draw,OpenMainUi,OpenConfigUi}`, `ICommandManager.AddHandler/RemoveHandler`.
-- Injeção de serviços pelo construtor do plugin (padrão conhecido, mas o SamplePlugin atual usa propriedades estáticas).
-- Sobrecargas de `ImGui.RadioButton`, `BeginTable`, `TableSetupColumn`, `TextColored` em `Dalamud.Bindings.ImGui`.
+- Que o jogo aceite a injeção de serviços pelo construtor do plugin (compila; falta ver em execução).
 - `ReadOnlySeString.ToString()` devolver só o texto de `Name`/`Abbreviation`/`World.Name`.
 - `Dalamud.NET.Sdk` gerar `latest.zip` em Release (o `DalamudPackager` tem `MakeZip`, padrão `false`; não ficou claro se o SDK liga). O workflow falha com mensagem clara se não achar o zip.
-- URL de download da distribuição do Dalamud usada pelo CI e a versão do .NET que o SDK 15 exige.
 - Formato do `repo.json` (campos gerados pelo workflow a partir do manifesto dentro do zip).
 
 ## Comportamento do jogo que só dá para saber testando
